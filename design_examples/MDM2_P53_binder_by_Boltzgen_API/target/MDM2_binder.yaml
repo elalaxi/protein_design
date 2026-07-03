@@ -1,0 +1,25 @@
+target:
+  type: no_template
+  entities:
+  - type: protein
+    # MDM2 N-terminal domain — chain A, 82 aa (from MDM2_P53.pdb)
+    value: LVRPKPLLLKLLKSVGAQKDTYTMKEVLFYLGQYIMTKRLYDAAQQHIVYCSNDLLGDLFGVPSFSVKEHRKIYTMIYRNLV
+    chain_ids: [A]
+  epitope_residues:
+    # 0-indexed residue positions the binder should contact
+    # Corresponds to MDM2 hotspot residues 21, 28, 35 (1-indexed)
+    A: [20, 27, 34]
+
+binder_specification:
+  type: no_template
+  modality: custom_protein  # peptide | antibody | nanobody | custom_protein
+  entities:
+  - type: designed_protein
+    chain_ids: [B]
+    value: "80..100"         # binder length range (aa)
+  rules:
+    excluded_amino_acids: [C]       # avoid cysteines
+    max_hydrophobic_fraction: 0.5
+    excluded_sequence_motifs: [NXS] # avoid N-glycosylation motif
+
+num_proteins: 10  # designs to generate (10–1,000,000)

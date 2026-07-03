@@ -1,0 +1,31 @@
+target:
+  type: no_template
+  entities:
+  - type: protein
+    # PX — single-chain monomer, 44 aa (chain A)
+    value: SVIRSIIKSSRLEEDRKRYLMTLLDDIKGANDLAKFHQMLVKII
+    chain_ids: [A]
+  epitope_residues:
+    # TODO: set 2–4 hotspot residues you want the binder to contact (0-indexed)
+    # Open target/PX.pdb in PyMOL or Mol*, identify surface-exposed residues,
+    # then replace the example values below.
+    #
+    # Residue map (1-indexed → 0-indexed):
+    #   R4→3   K8→7   R11→10  Y19→18  K28→27  K35→34  F36→35  K42→41
+    #
+    # Example (surface-exposed hydrophobic + basic patch):
+    A: [18, 27, 34]   # Y19, K28, K35 — REPLACE with your chosen residues
+
+binder_specification:
+  type: no_template
+  modality: custom_protein  # peptide | antibody | nanobody | custom_protein
+  entities:
+  - type: designed_protein
+    chain_ids: [B]
+    value: "80..100"         # binder length range (aa) — adjust if desired
+  rules:
+    excluded_amino_acids: [C]
+    max_hydrophobic_fraction: 0.5
+    excluded_sequence_motifs: [NXS]
+
+num_proteins: 10  # number of binders to generate

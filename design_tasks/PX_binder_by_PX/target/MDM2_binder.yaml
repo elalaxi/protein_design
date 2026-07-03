@@ -1,0 +1,17 @@
+target:
+  # Path to the target structure (PDB or CIF)
+  file: "target/MDM2_P53.pdb"
+  # Specify the target chain(s)
+  chains:
+    # Configuration for Target Chain A
+    A:
+      # Crop regions (Optional)
+      # crop: ["1-116"]
+      # Binding hotspot residues (Optional)
+      hotspots: [28,67]
+      # Path to pre-computed MSA (Optional but recommended)
+      # msa: "target/msas/A"
+    # B:
+    #   msa: "Design_protein/202605_Hanta/msa/B"
+# Number of amino acids of the binder to be designed
+binder_length: 100 

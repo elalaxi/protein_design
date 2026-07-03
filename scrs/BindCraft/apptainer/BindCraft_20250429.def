@@ -1,0 +1,65 @@
+BootStrap: docker
+From: nvidia/cuda:12.4.0-devel-ubuntu22.04
+
+%post
+  # Combine apt update, upgrade, installation of required packages,
+  # locale generation, and cleanup into a single chained command.
+  apt update && apt upgrade -y && \
+  apt install -y build-essential libgfortran5 git curl wget locales && \
+  locale-gen en_US.UTF-8 && \
+  rm -rf /var/lib/apt/lists/* && apt autoremove -y && apt clean
+
+  # Install Pyenv to manage Python versions
+  git clone https://github.com/yyuu/pyenv.git /usr/local/apps/pyenv
+  export PYENV_ROOT="/usr/local/apps/pyenv"
+  export PATH="${PYENV_ROOT}/bin:${PATH}"
+  
+  # Install miniforge3 using Pyenv and set the corresponding PATH
+  pyenv install miniforge3-23.11.0-0 && pyenv global miniforge3-23.11.0-0
+  export MINIFORGE3_ROOT="${PYENV_ROOT}/versions/miniforge3-23.11.0-0"
+  export PATH="${MINIFORGE3_ROOT}/bin:${PATH}"
+  
+  # Update conda, create the bindcraft-conda environment with CUDA override,
+  # install the necessary packages, and clean up conda caches.
+  conda update -n base conda && \
+  export CONDA_OVERRIDE_CUDA="12.4" && \
+  conda create -n bindcraft-conda python=3.10 -y && \
+  conda clean --all --force-pkgs-dirs --yes
+  
+  # Activate the bindcraft-conda environment
+  export BINDCRAFT_CONDA="${MINIFORGE3_ROOT}/envs/bindcraft-conda"
+  export PATH="${BINDCRAFT_CONDA}/bin:${PATH}"
+  
+  # Upgrade pip
+  python3 -m pip install --no-cache-dir --upgrade pip
+  
+  # Install ColabDesign without dependencies and then with required dependencies.
+  # Grouping pip installation commands improves network efficiency.
+  python3 -m pip install pandas==2.2.3 biopython==1.85 scipy==1.13.1 \
+    seaborn tqdm jupyter 
+  # Install pdbfixer with conda
+  conda install -n bindcraft-conda -c conda-forge pdbfixer ffmpeg -y
+  python3 -m pip install --no-cache-dir py3Dmol absl-py biopython chex dm-haiku dm-tree \
+    immutabledict jax==0.5.0 jaxlib==0.5.0 ml-collections numpy==2.2.2 \
+    pandas scipy optax joblib matplotlib==3.9.2
+  python3 -m pip install --no-cache-dir --no-deps 'git+https://github.com/sokrypton/ColabDesign.git'
+  # Install JAX with CUDA support via pip
+  python3 -m pip install --no-cache-dir --upgrade "jax[cuda12]==0.5.0" -f https://storage.googleapis.com/jax-releases/jax_cuda_releases.html 
+  
+  # Download, install, and cleanup PyRosetta
+  curl -L -O 'https://graylab.jhu.edu/download/PyRosetta4/archive/release/PyRosetta4.MinSizeRel.python310.ubuntu.wheel/pyrosetta-2025.4+release.8ef4ef1eaa-cp310-cp310-linux_x86_64.whl'
+  python3 -m pip install --no-cache-dir './pyrosetta-2025.4+release.8ef4ef1eaa-cp310-cp310-linux_x86_64.whl'
+  rm -f './pyrosetta-2025.4+release.8ef4ef1eaa-cp310-cp310-linux_x86_64.whl'
+  
+  # Verify the conda environment installation
+  conda list -n bindcraft-conda
+
+%environment
+  # Define runtime environment variables for BindCraft.
+  export MINIFORGE3_ROOT="/usr/local/apps/pyenv/versions/miniforge3-23.11.0-0"
+  export BINDCRAFT_CONDA="${MINIFORGE3_ROOT}/envs/bindcraft-conda"
+  export PATH="${BINDCRAFT_CONDA}/bin:${PATH}"
+
+%runscript
+  # Pass all arguments to the underlying executable.
+  "$@"

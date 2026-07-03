@@ -1,0 +1,92 @@
+# =============================================================================
+# Protein Design Workshop — .gitignore
+# =============================================================================
+
+# --- Large binaries & model assets (provided on cluster, not in git) ---------
+*.sif
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.h5
+*.hdf5
+
+scrs/PXDesign/tool_weights/
+scrs/PXDesign/release_data/
+scrs/BindCraft/params/
+scrs/RFdiffusion/models/
+
+# --- Slurm / job logs --------------------------------------------------------
+logs/
+*.out
+*.err
+
+# --- Pipeline run outputs (participant / scratch runs) -------------------------
+design_tasks/**/Results/
+design_tasks/**/outputs/
+design_tasks/**/output/
+design_tasks/**/logs/
+
+scrs/**/Results/
+scrs/**/outputs/
+scrs/**/output/
+scrs/**/logs/
+
+# Optional: uncomment to exclude pre-computed workshop demo outputs (~215 MB)
+# design_examples/**/Results/
+# design_examples/**/outputs/
+# design_examples/**/output/
+# design_examples/**/logs/
+
+# Hydra / multirun
+.hydra/
+multirun/
+
+# --- Intermediate / cache files ------------------------------------------------
+**/Results/**/*.pkl
+**/Results/**/*.pkl.gz
+**/output/**/*.pkl
+**/outputs/**/*.pkl
+msa_cache/
+*.tar.gz
+*.npz
+*.npy
+wandb/
+tensorboard/
+*.log
+
+# --- Python ------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.eggs/
+dist/
+build/
+*.egg
+
+# --- IDE / editor ------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# --- OS ----------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Misc runtime artifacts in scrs ------------------------------------------
+scrs/RFdiffusion/design_protein/

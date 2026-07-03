@@ -1,0 +1,5 @@
+boltz-api>=0.36.0
+pyyaml>=6.0
+pandas>=2.0
+requests>=2.31
+tqdm>=4.66
